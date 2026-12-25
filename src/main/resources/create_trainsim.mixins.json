@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "de.raphi.create_trainsim.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "TrainScanningMixin",
+    "CarriageMixin",
+    "CarriageBogeyMixin",
+    "CarriageContraptionEntityMixin",
+    "WheelSlipEntityMixin",
+    "ControlsServerHandlerMixin",
+    "NavigationMixin",
+    "TrainMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

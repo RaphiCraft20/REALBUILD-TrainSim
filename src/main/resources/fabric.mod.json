@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "create_trainsim",
+  "version": "${version}",
+  "name": "Create Trainsim",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/create_trainsim/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "de.raphi.create_trainsim.client.Create_trainsimDataGenerator"
+    ],
+    "client": [
+      "de.raphi.create_trainsim.client.Create_trainsimClient"
+    ],
+    "main": [
+      "de.raphi.create_trainsim.Create_trainsim"
+    ]
+  },
+  "mixins": [
+    "create_trainsim.mixins.json",
+    "create_trainsim.trainsounds.mixins.json",
+    {
+      "config": "create_trainsim.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "forgeconfigapiport": "*",
+    "minecraft": "${minecraft_version}",
+    "create": "=6.0.8.1+build.1744-mc1.20.1",
+    "realism": "=0.6.4"
+  }
+}

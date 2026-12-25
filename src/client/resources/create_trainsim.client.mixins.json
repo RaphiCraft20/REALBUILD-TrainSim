@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "de.raphi.create_trainsim.mixin.client",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "CarriagePreviewAccessor",
+    "BogeyPreviewRendererMixin",
+    "ContraptionPreviewRendererMixin",
+    "TrainRelocatorAccessor",
+    "TrainSpawnInputMixin",
+    "KeyBindingAccessor",
+    "KeyBindingMixin",
+    "ControlsUtilMixin",
+    "GameOptionsMixin",
+    "ControlsOptionsScreenMixin",
+    "StationScreenContextAccessor",
+    "StationScreenCloseMixin",
+    "RealismTrainSettingsMixin",
+    "TrainHudMixin",
+    "TrainCameraMixin",
+    "TrainCameraMouseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

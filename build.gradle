@@ -1,0 +1,169 @@
+plugins {
+    id 'fabric-loom' version '1.16.3'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    runs {
+        server {
+            runDir "run/server"
+        }
+    }
+
+    mods {
+        "create_trainsim" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+fabricApi {
+    configureDataGeneration {
+        client = true
+    }
+}
+
+repositories {
+    // Add repositories to retrieve artifacts from in here.
+    // You should only use this when depending on other mods because
+    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
+    // for more information about repositories.
+    maven {
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    maven { url = 'https://mvn.devos.one/snapshots/' }
+    maven { url = 'https://mvn.devos.one/releases/' }
+    maven { url = 'https://maven.createmod.net/' }
+    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+    maven { url = 'https://maven.jamieswhiteshirt.com/libs-release/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+configurations {
+    createLibraries {
+        exclude group: 'net.fabricmc'
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'dev.engine-room.flywheel', module: 'flywheel-fabric-api-1.20.1'
+    }
+}
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "curse.maven:create-fabric-624165:7286603"
+    modImplementation "maven.modrinth:create-realism:MU09ZTtd" // 0.6.4, Fabric 1.20.1
+    modCompileOnly files('libs/TrainSounds-1.2.2-C6.jar')
+    modLocalRuntime files('libs/TrainSounds-1.2.2-C6.jar')
+    if (file('.gradle\\local-train-debug.enabled').exists()) {
+        modImplementation files('runwithREALBUILD\\mods\\dragonlib-fabric-1.20.1-beta-3.0.28.jar')
+        modRuntimeOnly files(
+                'runwithREALBUILD\\mods\\BetterTrainSwitches-1.2.8.jar',
+                'runwithREALBUILD\\mods\\pantographsandwires-fabric-1.20.1-beta-0.2.6-C6.jar',
+                'runwithREALBUILD\\mods\\CreateRailwaySignal-1.3.3+1.20.1.jar',
+                'runwithREALBUILD\\mods\\createrailwaysnavigator-fabric-1.20.1-beta-0.10.0-C6.jar',
+                'runwithREALBUILD\\mods\\geckolib-fabric-1.20.1-4.8.3.jar')
+        runtimeOnly files(zipTree('runwithREALBUILD\\mods\\createrailwaysnavigator-fabric-1.20.1-beta-0.10.0-C6.jar')
+                .matching { include 'META-INF/jars/*.jar' })
+        runtimeOnly files(zipTree('runwithREALBUILD\\mods\\geckolib-fabric-1.20.1-4.8.3.jar')
+                .matching { include 'META-INF/jars/*.jar' })
+    } else {
+        modImplementation "maven.modrinth:dragonlib:ouDrJsOo" // 1.20.1-beta-3.0.14
+    }
+    modImplementation "dev.architectury:architectury-fabric:9.2.14"
+    createLibraries "com.simibubi.create:create-fabric:6.0.8.1+build.1744-mc1.20.1"
+
+    testImplementation "junit:junit:4.13.2"
+}
+
+// CurseMaven has no transitive metadata; use Create's published dependency graph
+// without adding a second copy of Create itself.
+def createLibraryFiles = provider {
+    configurations.createLibraries.resolvedConfiguration.resolvedArtifacts.findAll {
+        it.moduleVersion.id.group != 'com.simibubi.create'
+    }.collect { it.file }
+}
+dependencies {
+    modImplementation files(createLibraryFiles)
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version
+    }
+}
+
+def targetJavaVersion = 17
+tasks.withType(JavaCompile).configureEach {
+    // ensure that the encoding is set to UTF-8, no matter what the system default is
+    // this fixes some edge cases with special characters not displaying correctly
+    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
+    // If Javadoc is generated, this must be specified in that task too.
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release.set(targetJavaVersion)
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+    // if it is present.
+    // If you remove this line, sources will not be generated.
+    withSourcesJar()
+}
+
+jar {
+    from("LICENSE.txt") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+// configure the maven publication
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+
+    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+    repositories {
+        // Add repositories to publish to here.
+        // Notice: This block does NOT have the same function as the block in the top level.
+        // The repositories here will be used for publishing your artifact, not for
+        // retrieving dependencies.
+    }
+}
