@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "grenzzeichen:fuehrerstand", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_146", "required": false }
+  ]
+}

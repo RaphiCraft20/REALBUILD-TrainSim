@@ -1,0 +1,13 @@
+{
+  "replace": true,
+  "values": [
+    { "id": "grenzzeichen:traincap", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_143", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_146", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_403", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_440", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_442", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_642", "required": false },
+    { "id": "grenzzeichen:fuehrerstand_br_766", "required": false }
+  ]
+}
